@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COC · Discursos sugeridos — demo</title>
+<meta name="description" content="Convierte la escucha en discurso listo para repartir. Demo interactiva de COC.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --violet:oklch(54.1% 0.281 293.009);--violet-hover:oklch(49.1% 0.27 292.581);
+  --violet-selected:oklch(96.9% 0.016 293.756);--violet-selected-text:oklch(38% 0.189 293.745);
+  --surface:#fff;--canvas:#F5F7FB;--title:oklch(20.8% 0.042 265.755);--body:oklch(44.6% 0.043 257.281);
+  --control:oklch(37.2% 0.044 257.287);--muted:oklch(55.4% 0.046 257.417);
+  --border:oklch(92.9% 0.013 255.508);--divider:oklch(96.8% 0.007 247.896);--hover:oklch(98.4% 0.003 247.858);
+  --wa:#0DA860;--font:"DM Sans","Inter",system-ui,sans-serif;
+}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:var(--font);background:var(--canvas);color:var(--title);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+::selection{background:var(--violet-selected);color:var(--violet-selected-text)}
+button{font-family:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px;border-radius:6px}
+svg{display:block}.ic{width:16px;height:16px;flex:none}.ic.sm{width:14px;height:14px}
+.wrap{max-width:1160px;margin:0 auto;padding:24px 24px 48px}
+
+/* hero */
+.hero{text-align:center;max-width:760px;margin:0 auto 28px}
+.brand{display:inline-flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--violet);color:#fff;display:grid;place-items:center;font-weight:700;font-size:16px}
+.brand .nm{text-align:left}
+.brand .nm b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.1}
+.brand .nm span{font-size:11.5px;color:var(--muted)}
+.hero h1{font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.15;margin:0 0 10px}
+.hero .pitch{font-size:15px;color:var(--body);margin:0 auto;max-width:56ch}
+.hero .demo-tag{display:inline-block;margin-top:12px;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--violet-selected-text);background:var(--violet-selected);border:1px solid oklch(91% 0.03 293);padding:3px 10px;border-radius:999px}
+.steps{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:22px;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:12.5px;color:var(--body)}
+.step .n{width:18px;height:18px;border-radius:50%;background:var(--divider);color:var(--muted);display:grid;place-items:center;font-size:11px;font-weight:700}
+.step.on{background:var(--violet-selected);color:var(--violet-selected-text);border-color:oklch(91% 0.03 293);font-weight:600}
+.step.on .n{background:var(--violet);color:#fff}
+.step .arrow{color:var(--border);font-weight:700}
+
+/* app surface */
+.app{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.toptabs{display:flex;gap:2px;border-bottom:1px solid var(--border);padding:0 14px}
+.toptabs button{padding:11px 15px;font-size:13px;font-weight:500;color:var(--body);border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:7px}
+.toptabs button.on{color:var(--violet-selected-text);font-weight:600;border-bottom-color:var(--violet)}
+.appbody{padding:18px}
+.view{display:none}.view.show{display:block}
+
+/* escucha */
+h1.pt{font-size:18px;font-weight:600;letter-spacing:-.02em;margin:0 0 3px}
+.lede{font-size:13px;color:var(--muted);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.panel>.phead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px 15px;border-bottom:1px solid var(--divider)}
+.panel>.phead h2{font-size:13.5px;font-weight:600;margin:0;display:flex;align-items:center;gap:8px}
+.panel>.phead p{font-size:11.5px;color:var(--muted);margin:1px 0 0}
+.fbar{padding:12px 15px;border-bottom:1px solid var(--divider)}
+.frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.filterbtn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:9px;padding:6px 11px;font-size:12.5px;font-weight:500;color:var(--control)}
+.filterbtn.open{background:var(--violet-selected);color:var(--violet-selected-text);border-color:oklch(91% 0.03 293)}
+.filterbtn .ic{transition:transform .18s}.filterbtn.open .ic{transform:rotate(180deg)}
+.xtoggle{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:9px;padding:6px 11px;font-size:12.5px;color:var(--body)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:999px;padding:5px 11px;font-size:12.5px;color:var(--body)}
+.chip .n{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chip.on{background:var(--violet-selected);color:var(--violet-selected-text);border-color:oklch(91% 0.03 293)}
+.chip.on .n{color:var(--violet-selected-text);opacity:.75}
+.cta{display:flex;align-items:center;gap:12px;margin-top:12px;padding:11px 13px;background:var(--violet-selected);border:1px solid oklch(91% 0.03 293);border-radius:11px;flex-wrap:wrap}
+.cta .txt{flex:1;min-width:0;font-size:13px;color:var(--violet-selected-text)}
+.cta .txt b{font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--surface);color:var(--control);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600;min-height:38px;white-space:nowrap;transition:background .15s}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--violet);color:#fff;border-color:var(--violet)}.btn.primary:hover{background:var(--violet-hover);border-color:var(--violet-hover)}
+.btn.wa{background:var(--wa);color:#fff;border-color:var(--wa)}.btn.wa:hover{background:#0b9152;border-color:#0b9152}
+.btn.ghost{border-color:transparent;background:transparent}.btn.ghost:hover{background:var(--hover)}
+.news{max-height:440px;overflow-y:auto}
+.news article{display:flex;gap:12px;padding:12px 15px;border-bottom:1px solid var(--divider)}
+.news article:last-child{border-bottom:0}
+.thumb{width:60px;height:42px;border-radius:8px;background:var(--divider);flex:none;display:grid;place-items:center;color:var(--muted);font-size:10px}
+.news h3{font-size:13px;font-weight:600;margin:0 0 3px;line-height:1.35}
+.news .nmeta{font-size:11px;color:var(--muted)}
+.assist{padding:13px 15px;display:flex;flex-direction:column;gap:11px}
+.assist .box{border:1px solid var(--border);border-radius:10px;padding:13px;background:var(--canvas)}
+.assist .box .hi{font-size:12.5px;color:var(--body);line-height:1.5}
+.suggest{display:flex;flex-wrap:wrap;gap:7px}
+.sug{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:999px;padding:6px 11px;font-size:12px;color:var(--control);background:var(--surface)}
+.sug:hover{border-color:oklch(88% 0.03 293);background:var(--hover)}
+.sug.disc{background:var(--violet-selected);color:var(--violet-selected-text);border-color:oklch(91% 0.03 293)}
+
+/* discurso */
+.crumb{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin-bottom:14px}
+.crumb b{color:var(--title);font-weight:600}.crumb .sep{color:var(--border)}.crumb .from{color:var(--violet-selected-text);font-weight:500}
+.doc{max-width:720px}
+.meta{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:14px;flex-wrap:wrap}
+.meta .sep{color:var(--border)}
+.mchip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:6px}
+.mchip.vivienda{background:oklch(96% 0.03 80);color:oklch(52% 0.15 55)}.mchip.sanidad{background:oklch(96% 0.03 150);color:oklch(48% 0.12 155)}.mchip.empleo{background:oklch(96% 0.02 260);color:oklch(50% 0.14 262)}
+h2.claim{font-size:27px;font-weight:600;letter-spacing:-.025em;line-height:1.22;margin:0 0 16px;max-width:24ch}
+.sec{margin-bottom:15px}.sec .lbl{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 6px}
+.sec p{font-size:15px;line-height:1.65;color:var(--body);margin:0;max-width:68ch}.sec p.cierre{color:var(--control)}
+.hybrid{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-bottom:14px}
+.hybrid .ic{color:var(--violet)}
+.angles{display:inline-flex;gap:2px;background:var(--divider);border:1px solid var(--border);border-radius:10px;padding:2px;margin-bottom:14px}
+.angles button{border-radius:8px;padding:6px 13px;font-size:12.5px;font-weight:500;color:var(--body)}
+.angles button.on{background:var(--surface);color:var(--violet-selected-text);font-weight:600;box-shadow:0 0 0 1px var(--border)}
+.fuentes{border-top:1px solid var(--divider);margin-top:16px;padding-top:13px}
+.fuentes .toggle{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--control)}
+.fuentes .toggle .ic{transition:transform .18s}.fuentes.open .toggle .ic{transform:rotate(180deg)}
+.fuentes .cnt{color:var(--muted)}.fuentes .items{display:none;margin-top:10px;flex-direction:column;gap:2px}.fuentes.open .items{display:flex}
+.fsrc{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--body);padding:6px 0}.fsrc .ic{color:var(--muted)}.fsrc .m{font-size:12px;color:var(--muted);margin-left:2px}.fsrc .p{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+
+/* whatsapp modal */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:24px}.overlay.open{display:flex}
+.phone{width:360px;max-width:100%;background:#ECE5DD;border-radius:18px 18px 0 0;overflow:hidden;box-shadow:0 12px 40px rgba(15,23,42,.3)}
+.phone .phead{background:#075E54;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.phone .phead .av{width:34px;height:34px;border-radius:50%;background:#25D366;display:grid;place-items:center;font-weight:700;font-size:14px}
+.phone .phead b{font-size:14px;display:block;line-height:1.2}.phone .phead span{font-size:11px;opacity:.85}
+.phone .pbody{padding:14px;min-height:270px;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:84%;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.45}
+.bub.in{background:#fff;align-self:flex-start;border-top-left-radius:2px}.bub.out{background:#DCF8C6;align-self:flex-end;border-top-right-radius:2px}
+.bub .bmeta{font-size:10px;color:var(--muted);margin-top:3px;text-align:right}
+.phone .pfoot{padding:10px;background:#F0F0F0;display:flex;gap:8px;align-items:center}
+.phone .pfoot .input{flex:1;background:#fff;border-radius:999px;padding:9px 14px;font-size:13px;color:var(--muted)}
+.phone .pfoot .send{width:38px;height:38px;border-radius:50%;background:#075E54;color:#fff;display:grid;place-items:center}
+
+footer{text-align:center;margin-top:26px;font-size:12px;color:var(--muted)}
+footer b{color:var(--body);font-weight:600}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--title);color:#fff;padding:10px 18px;border-radius:10px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;display:flex;align-items:center;gap:8px}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.wrap{padding:16px 14px 40px}.hero h1{font-size:24px}h2.claim{font-size:23px}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="i-spark" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></g>
+<g id="i-copy" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></g>
+<g id="i-refresh" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v5h-5"/></g>
+<g id="i-chev" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></g>
+<g id="i-news" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8 13h8"/><path d="M8 17h5"/></g>
+<g id="i-target" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></g>
+<g id="i-net" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="5" cy="7" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7 8.2l3.6 7.2M17 8.1l-3.5 7.3"/></g>
+<g id="i-check" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></g>
+<g id="i-arrow" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></g>
+<g id="i-wa" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3z"/><path d="M8.5 9.5c0 4 3 6.5 6.5 6.5l1-1.5-2-1-1 1c-1.5-.5-2.5-1.5-3-3l1-1-1-2z"/></g>
+<g id="i-sliders" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path d="M2 12h4M10 10h4M18 14h4"/></g>
+<g id="i-msg" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></g>
+</defs></svg>
+
+<div class="wrap">
+
+  <!-- hero -->
+  <div class="hero">
+    <div class="brand">
+      <div class="logo">C</div>
+      <div class="nm"><b>COC</b><span>Centro de Operaciones Conectadas</span></div>
+    </div>
+    <h1>Discursos sugeridos</h1>
+    <p class="pitch">Convierte lo que ya escuchas —noticias, temas centrales y redes— en un discurso listo para repartir por WhatsApp.</p>
+    <span class="demo-tag">Prototipo interactivo · clica para probar</span>
+    <div class="steps" id="steps">
+      <span class="step on" id="st1"><span class="n">1</span>Escucha detecta</span><span class="arrow">→</span>
+      <span class="step" id="st2"><span class="n">2</span>Discursos redacta</span><span class="arrow">→</span>
+      <span class="step" id="st3"><span class="n">3</span>WhatsApp reparte</span>
+    </div>
+  </div>
+
+  <!-- app surface -->
+  <div class="app">
+    <div class="toptabs">
+      <button class="on"><svg class="ic sm"><use href="#i-news"/></svg>Noticias y asistente</button>
+      <button>Medios y audiencia</button>
+      <button>Redes sociales</button>
+    </div>
+    <div class="appbody">
+
+      <!-- escucha -->
+      <div class="view show" id="v-escucha">
+        <h1 class="pt">Inteligencia informativa</h1>
+        <p class="lede">Cuando un tema sube, conviértelo en discurso sin salir de aquí.</p>
+        <div class="grid">
+          <section class="panel">
+            <div class="phead"><div><h2><svg class="ic"><use href="#i-news"/></svg>Noticias del período</h2><p>248 noticias · más recientes</p></div></div>
+            <div class="fbar">
+              <div class="frow">
+                <button class="filterbtn open" onclick="toggleFilter(this)"><svg class="ic sm"><use href="#i-sliders"/></svg>Filtrar por tema<svg class="ic sm"><use href="#i-chev"/></svg></button>
+                <button class="xtoggle">Con actividad en X <b>86</b></button>
+              </div>
+              <div class="chips" id="chips">
+                <button class="chip" onclick="pickTema(this,null)">Todos</button>
+                <button class="chip on" onclick="pickTema(this,'vivienda')">Vivienda <span class="n">12</span></button>
+                <button class="chip" onclick="pickTema(this,'sanidad')">Sanidad <span class="n">8</span></button>
+                <button class="chip" onclick="pickTema(this,'empleo')">Empleo joven <span class="n">6</span></button>
+                <button class="chip" onclick="pickTema(this,null)">Educación <span class="n">5</span></button>
+                <button class="chip" onclick="pickTema(this,null)">Medio ambiente <span class="n">4</span></button>
+              </div>
+              <div class="cta" id="cta">
+                <div class="txt"><b>Tema seleccionado: <span id="ctaTema">Vivienda</span></b> · 12 noticias · conviértelo en un discurso listo para repartir</div>
+                <button class="btn primary" onclick="toDiscurso()"><svg class="ic"><use href="#i-spark"/></svg>Generar discurso<svg class="ic sm"><use href="#i-arrow"/></svg></button>
+              </div>
+            </div>
+            <div class="news">
+              <article><span class="thumb">IMG</span><div><h3>El precio del alquiler sube un 8,2% en las capitales durante el último año</h3><span class="nmeta">El País · Economía · hoy 09:12</span></div></article>
+              <article><span class="thumb">IMG</span><div><h3>La lista de espera en salud mental supera los seis meses en atención primaria</h3><span class="nmeta">RTVE · Sociedad · hoy 08:40</span></div></article>
+              <article><span class="thumb">IMG</span><div><h3>La temporalidad juvenil baja, pero sigue en el 28% de los contratos</h3><span class="nmeta">INE · Laboral · ayer</span></div></article>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="phead"><div><h2><svg class="ic"><use href="#i-msg"/></svg>Asistente COC</h2><p>Pregunta o lanza una acción</p></div></div>
+            <div class="assist">
+              <div class="box"><p class="hi">Con el tema <b>Vivienda</b> seleccionado puedo redactarte un discurso con las noticias y señales de redes de esta semana.</p></div>
+              <div class="suggest">
+                <button class="sug disc" onclick="toDiscurso()"><svg class="ic sm"><use href="#i-spark"/></svg>Crear discurso sobre Vivienda</button>
+                <button class="sug">Resumir el tema</button>
+                <button class="sug">Comparar medios</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- discurso -->
+      <div class="view" id="v-discurso">
+        <div class="crumb"><b>Escucha activa</b><span class="sep">/</span><span class="from">Tema: <span id="fromTema"></span></span><span class="sep">/</span><b>Discursos sugeridos</b></div>
+        <article class="doc" id="doc"></article>
+      </div>
+
+    </div>
+  </div>
+
+  <footer><b>COC · Discursos sugeridos</b> — demo interactiva con datos de demostración. El flujo completo: escuchar → redactar → repartir.</footer>
+</div>
+
+<div class="overlay" id="waModal" onclick="if(event.target===this)closeWa()">
+  <div class="phone">
+    <div class="phead"><span class="av">CO</span><div><b>COC · Discurso del día</b><span>Sevilla · 128 militantes</span></div></div>
+    <div class="pbody">
+      <div class="bub in" id="waClaim"></div>
+      <div class="bub out">Perfecto, lo uso esta tarde 🙌</div>
+      <div class="bub out">¿Me pasas la versión para indecisos?</div>
+    </div>
+    <div class="pfoot"><span class="input">Escribir mensaje…</span><span class="send"><svg class="ic"><use href="#i-arrow"/></svg></span></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const TEMA={vivienda:{lbl:'Vivienda',c:'#F59E0B',cls:'vivienda',claim:'El alquiler no puede seguir siendo un lujo generacional',arg:'En el último año el alquiler medio subió un 8,2% en las capitales, más del doble que el salario de entrada de los jóvenes. La conversación sobre «alquiler joven» crece un 12% en Instagram entre 18 y 29 años.',cie:'Proponemos tope al alza del alquiler en zonas tensionadas, parque público de vivienda y avales para la emancipación. La vivienda es un derecho, no un producto financiero.',ev:[['news','El alquiler sube un 8,2%','El País · hoy',88],['target','Tema central: Vivienda','12 noticias · ▲18%',92],['net','«alquiler joven» +12%','Instagram · 18–29',80]]},
+sanidad:{lbl:'Sanidad',c:'#22C55E',cls:'sanidad',claim:'La salud mental juvenil no admite más listas de espera',arg:'La demanda de atención psicológica se duplicó en los centros de salud, con esperas de más de seis meses. Las menciones a «salud mental» crecen un 9% en X entre jóvenes.',cie:'Pedimos psicólogos en atención primaria y una línea de ayuda 24h. Ninguna lista de espera para quien pide ayuda.',ev:[['news','Lista de espera en salud mental >6 meses','RTVE · hoy',76],['target','Tema central: Sanidad','8 noticias · ▲11%',84],['net','«salud mental» +9%','X · 18–29',66]]},
+empleo:{lbl:'Empleo joven',c:'#3B82F6',cls:'empleo',claim:'Un contrato en prácticas no es un proyecto de vida',arg:'La temporalidad juvenil sigue en el 28% y encadena contratos cortos en los primeros empleos. En TikTok, «trabajo digno» acumula miles de menciones.',cie:'Defendemos un contrato estable desde el primer día y formación remunerada.',ev:[['news','Temporalidad juvenil en 28%','INE · ayer',71],['target','Tema central: Empleo joven','6 noticias · ▲9%',78],['net','«trabajo digno»','TikTok · 18–29',70]]}};
+const ICN={news:'i-news',target:'i-target',net:'i-net'};
+let tema='vivienda', aud='Indecisos';
+
+function setStep(n){for(let i=1;i<=3;i++){document.getElementById('st'+i).classList.toggle('on',i<=n);}}
+function toggleFilter(btn){btn.classList.toggle('open');}
+function pickTema(btn,t){
+  document.querySelectorAll('#chips .chip').forEach(x=>x.classList.remove('on'));
+  if(t){btn.classList.add('on');tema=t;document.getElementById('ctaTema').textContent=TEMA[t].lbl;}
+  else{document.getElementById('ctaTema').textContent='—';}
+}
+function toDiscurso(){
+  document.getElementById('v-escucha').classList.remove('show');
+  document.getElementById('v-discurso').classList.add('show');
+  document.getElementById('fromTema').textContent=TEMA[tema].lbl;
+  setStep(2); render(); toast('Discurso generado sobre: '+TEMA[tema].lbl);
+}
+function render(){
+  const t=TEMA[tema];
+  const fsrc=t.ev.map(v=>'<div class="fsrc"><svg class="ic sm"><use href="#'+ICN[v[0]]+'"/></svg><span>'+v[1]+'</span><span class="m">'+v[2]+'</span><span class="p">'+v[3]+'%</span></div>').join('');
+  document.getElementById('doc').innerHTML=
+    '<div class="meta"><span class="mchip '+t.cls+'">'+t.lbl+'</span><span class="sep">·</span>PP y UPN-PP<span class="sep">·</span>España<span class="sep">·</span>18–29<span class="sep">·</span>'+aud+'</div>'+
+    '<h2 class="claim">'+t.claim+'</h2>'+
+    '<div class="sec"><p class="lbl">Argumento</p><p>'+t.arg+'</p></div>'+
+    '<div class="sec"><p class="lbl">Cierre</p><p class="cierre">'+t.cie+'</p></div>'+
+    '<div class="angles"><button class="'+(aud==='General'?'on':'')+'" onclick="setAud(this,\'General\')">General</button><button class="'+(aud==='Indecisos'?'on':'')+'" onclick="setAud(this,\'Indecisos\')">Indecisos</button><button class="'+(aud==='Militantes'?'on':'')+'" onclick="setAud(this,\'Militantes\')">Militantes</button></div>'+
+    '<div class="hybrid"><svg class="ic sm"><use href="#i-spark"/></svg>Generación híbrida · plantilla determinista + IA generativa</div>'+
+    '<div class="fuentes" id="fuentes"><button class="toggle" onclick="toggleFuentes()">Fuentes <span class="cnt">('+t.ev.length+')</span><svg class="ic sm"><use href="#i-chev"/></svg></button><div class="items">'+fsrc+'</div></div>'+
+    '<div class="actions"><button class="btn wa" onclick="openWa()"><svg class="ic"><use href="#i-wa"/></svg>Enviar por WhatsApp</button><button class="btn primary" onclick="toast(\'Copiado al portapapeles\')"><svg class="ic"><use href="#i-copy"/></svg>Copiar</button><button class="btn ghost" onclick="toast(\'Regenerado (híbrido)\')"><svg class="ic"><use href="#i-refresh"/></svg>Regenerar</button></div>';
+}
+function setAud(btn,a){aud=a;render();toast('Público: '+a);}
+function toggleFuentes(){document.getElementById('fuentes').classList.toggle('open');}
+function openWa(){const t=TEMA[tema];document.getElementById('waClaim').innerHTML='<b>'+t.lbl+'</b> · '+aud+' · Sevilla<br><br>'+t.claim+'<br><br>'+t.arg+'<div class="bmeta">09:41 ✓✓</div>';document.getElementById('waModal').classList.add('open');setStep(3);}
+function closeWa(){document.getElementById('waModal').classList.remove('open');}
+let tT;function toast(m){const t=document.getElementById('toast');t.innerHTML='<svg class="ic sm"><use href="#i-check"/></svg>'+m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2000);}
+</script>
+</body>
+</html>
